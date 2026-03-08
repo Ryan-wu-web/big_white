@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>树洞 - 大白</title>
+    <link rel="stylesheet" href="../css/design-tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <style>
+        /* 树洞模块特有样式 */
+        .tree-header {
+            background: linear-gradient(135deg, var(--module-tree-light) 0%, var(--bg-primary) 100%);
+            padding: calc(var(--safe-area-top) + var(--space-4)) var(--space-4) var(--space-4);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .tree-title {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            font-size: var(--text-xl);
+            font-weight: var(--font-bold);
+            color: var(--text-primary);
+        }
+
+        .tree-subtitle {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+            margin-top: var(--space-1);
+        }
+
+        /* 聊天区域 */
+        .chat-container {
+            padding: var(--space-4);
+            padding-bottom: calc(var(--tab-bar-height) + 180px);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-4);
+        }
+
+        /* 消息气泡 */
+        .message {
+            display: flex;
+            gap: var(--space-3);
+            max-width: 85%;
+        }
+
+        .message-ai {
+            align-self: flex-start;
+        }
+
+        .message-user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .message-ai .message-avatar {
+            background: var(--module-tree-light);
+        }
+
+        .message-user .message-avatar {
+            background: var(--primary-light);
+        }
+
+        .message-content {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-1);
+        }
+
+        .message-bubble {
+            padding: var(--space-3) var(--space-4);
+            border-radius: var(--radius-lg);
+            font-size: var(--text-base);
+            line-height: 1.5;
+            position: relative;
+        }
+
+        .message-ai .message-bubble {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-light);
+            border-bottom-left-radius: var(--space-1);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .message-user .message-bubble {
+            background: var(--module-tree);
+            color: var(--text-inverse);
+            border-bottom-right-radius: var(--space-1);
+        }
+
+        .message-time {
+            font-size: var(--text-xs);
+            color: var(--text-tertiary);
+            padding: 0 var(--space-2);
+        }
+
+        /* 语音播放 */
+        .voice-message {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            margin-top: var(--space-2);
+        }
+
+        .voice-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-full);
+            background: var(--module-tree-light);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .voice-wave {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            height: 20px;
+        }
+
+        .voice-bar {
+            width: 3px;
+            background: var(--module-tree);
+            border-radius: var(--radius-full);
+            animation: voiceWave 1s ease-in-out infinite;
+        }
+
+        .voice-bar:nth-child(1) { height: 8px; animation-delay: 0s; }
+        .voice-bar:nth-child(2) { height: 14px; animation-delay: 0.1s; }
+        .voice-bar:nth-child(3) { height: 10px; animation-delay: 0.2s; }
+        .voice-bar:nth-child(4) { height: 16px; animation-delay: 0.3s; }
+        .voice-bar:nth-child(5) { height: 12px; animation-delay: 0.4s; }
+
+        @keyframes voiceWave {
+            0%, 100% { transform: scaleY(0.5); opacity: 0.5; }
+            50% { transform: scaleY(1); opacity: 1; }
+        }
+
+        .voice-duration {
+            font-size: var(--text-xs);
+            color: var(--text-tertiary);
+        }
+
+        /* 输入区域 */
+        .input-area {
+            position: fixed;
+            bottom: calc(var(--tab-bar-height) + var(--safe-area-bottom));
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: var(--max-content-width);
+            background: var(--bg-primary);
+            border-top: 1px solid var(--border-light);
+            padding: var(--space-3) var(--space-4);
+        }
+
+        .input-toolbar {
+            display: flex;
+            gap: var(--space-4);
+            margin-bottom: var(--space-3);
+            padding: 0 var(--space-2);
+        }
+
+        .toolbar-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--space-1);
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: var(--text-xs);
+            cursor: pointer;
+            transition: color var(--transition-fast);
+        }
+
+        .toolbar-btn:hover {
+            color: var(--module-tree);
+        }
+
+        .toolbar-btn.active {
+            color: var(--module-tree);
+        }
+
+        .toolbar-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-md);
+            background: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .toolbar-btn.active .toolbar-icon {
+            background: var(--module-tree-light);
+        }
+
+        .input-box {
+            display: flex;
+            gap: var(--space-2);
+            align-items: flex-end;
+        }
+
+        .input-field {
+            flex: 1;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: var(--space-3) var(--space-4);
+            font-size: var(--text-base);
+            min-height: 48px;
+            max-height: 120px;
+            resize: none;
+            outline: none;
+        }
+
+        .input-field:focus {
+            border-color: var(--module-tree);
+        }
+
+        .send-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-full);
+            background: var(--module-tree-gradient);
+            border: none;
+            color: var(--text-inverse);
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-glow-tree);
+            transition: transform var(--transition-fast);
+        }
+
+        .send-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* 语音输入状态 */
+        .voice-input-hint {
+            text-align: center;
+            padding: var(--space-2);
+            font-size: var(--text-xs);
+            color: var(--text-tertiary);
+        }
+
+        /* 欢迎提示 */
+        .welcome-tip {
+            background: linear-gradient(135deg, var(--module-tree-light) 0%, var(--bg-primary) 100%);
+            border-radius: var(--radius-lg);
+            padding: var(--space-4);
+            margin-bottom: var(--space-4);
+            text-align: center;
+        }
+
+        .welcome-tip-icon {
+            font-size: 32px;
+            margin-bottom: var(--space-2);
+        }
+
+        .welcome-tip-title {
+            font-size: var(--text-base);
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+            margin-bottom: var(--space-1);
+        }
+
+        .welcome-tip-text {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+        }
+
+        /* 快捷输入建议 */
+        .quick-suggestions {
+            display: flex;
+            gap: var(--space-2);
+            flex-wrap: wrap;
+            margin-top: var(--space-3);
+        }
+
+        .suggestion-chip {
+            padding: var(--space-2) var(--space-3);
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-full);
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .suggestion-chip:hover {
+            background: var(--module-tree-light);
+            border-color: var(--module-tree);
+            color: var(--module-tree-dark);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 头部 -->
+        <div class="tree-header">
+            <div class="tree-title">
+                <span>💚</span>
+                <span>大白 - AI心理咨询师</span>
+            </div>
+            <div class="tree-subtitle">我在这里倾听你，随时为你提供支持</div>
+        </div>
+
+        <!-- 聊天内容 -->
+        <div class="chat-container">
+            <!-- 欢迎提示 -->
+            <div class="welcome-tip">
+                <div class="welcome-tip-icon">🌿</div>
+                <div class="welcome-tip-title">欢迎来到树洞</div>
+                <div class="welcome-tip-text">这是一个安全的空间，你可以分享任何想法和感受</div>
+                <div class="quick-suggestions">
+                    <span class="suggestion-chip">最近压力很大</span>
+                    <span class="suggestion-chip">感到焦虑</span>
+                    <span class="suggestion-chip">睡眠不好</span>
+                    <span class="suggestion-chip">需要鼓励</span>
+                </div>
+            </div>
+
+            <!-- AI消息 -->
+            <div class="message message-ai">
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    <div class="message-bubble">
+                        你好！我是大白，你的AI心理咨询师。今天想聊点什么？无论是开心的事还是烦恼，我都在这里倾听。😊
+                    </div>
+                    <div class="voice-message">
+                        <button class="voice-btn">▶️</button>
+                        <div class="voice-wave">
+                            <div class="voice-bar"></div>
+                            <div class="voice-bar"></div>
+                            <div class="voice-bar"></div>
+                            <div class="voice-bar"></div>
+                            <div class="voice-bar"></div>
+                        </div>
+                        <span class="voice-duration">0:08</span>
+                    </div>
+                    <span class="message-time">10:00</span>
+                </div>
+            </div>
+
+            <!-- 用户消息 -->
+            <div class="message message-user">
+                <div class="message-avatar">👤</div>
+                <div class="message-content">
+                    <div class="message-bubble">
+                        最近工作压力很大，经常加班到很晚，感觉身心俱疲😔
+                    </div>
+                    <span class="message-time">10:02</span>
+                </div>
+            </div>
+
+            <!-- AI回复 -->
+            <div class="message message-ai">
+                <div class="message-avatar">🤖</div>
+                <div class="message-content">
+                    <div class="message-bubble">
+                        我能理解你的感受，长期加班确实会让人感到疲惫和压力。你已经很努力了！💙<br><br>
+                        想和你分享几个小建议：<br>
+                        1. 尝试番茄工作法，每25分钟休息5分钟<br>
+                        2. 睡前做几分钟深呼吸练习<br>
+                        3. 周末给自己安排一些放松的时间<br><br>
+                        你觉得哪一点可以先试试呢？
+                    </div>
+                    <div class="voice-message">
+                        <button class="voice-btn">▶️</button>
+                        <div class="voice-wave">
+                            <div class="voice-bar"></div>
+                            <div class="voice-bar"></div>
+                            <div class="voice-bar"></div>
+                            <div class="voice-bar"></div>
+                            <div class="voice-bar"></div>
+                        </div>
+                        <span class="voice-duration">0:25</span>
+                    </div>
+                    <span class="message-time">10:03</span>
+                </div>
+            </div>
+
+            <!-- 用户消息 -->
+            <div class="message message-user">
+                <div class="message-avatar">👤</div>
+                <div class="message-content">
+                    <div class="message-bubble">
+                        谢谢你的建议！我会试试深呼吸练习的
+                    </div>
+                    <span class="message-time">10:05</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 输入区域 -->
+        <div class="input-area">
+            <div class="input-toolbar">
+                <button class="toolbar-btn active">
+                    <span class="toolbar-icon">🎤</span>
+                    <span>语音</span>
+                </button>
+                <button class="toolbar-btn">
+                    <span class="toolbar-icon">⌨️</span>
+                    <span>文字</span>
+                </button>
+                <button class="toolbar-btn">
+                    <span class="toolbar-icon">📷</span>
+                    <span>照片</span>
+                </button>
+            </div>
+            <div class="input-box">
+                <textarea class="input-field" placeholder="长按说话，或输入文字..."></textarea>
+                <button class="send-btn">➤</button>
+            </div>
+            <div class="voice-input-hint">长按输入框可以语音输入</div>
+        </div>
+
+        <!-- 底部导航 -->
+        <div class="tab-bar">
+            <a href="mood.html" class="tab-item">
+                <span class="tab-icon">🧡</span>
+                <span>心情</span>
+            </a>
+            <a href="treehole.html" class="tab-item active-tree">
+                <span class="tab-icon">💚</span>
+                <span>树洞</span>
+            </a>
+            <a href="rest.html" class="tab-item">
+                <span class="tab-icon">💜</span>
+                <span>小憩</span>
+            </a>
+            <a href="profile.html" class="tab-item">
+                <span class="tab-icon">👤</span>
+                <span>我的</span>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

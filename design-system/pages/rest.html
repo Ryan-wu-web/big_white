@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>小憩 - 大白</title>
+    <link rel="stylesheet" href="../css/design-tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <style>
+        /* 小憩模块特有样式 */
+        .rest-header {
+            background: linear-gradient(135deg, var(--module-rest-light) 0%, var(--bg-primary) 100%);
+            padding: calc(var(--safe-area-top) + var(--space-4)) var(--space-4) var(--space-6);
+        }
+
+        .rest-greeting {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .rest-title {
+            font-size: var(--text-2xl);
+            font-weight: var(--font-bold);
+            color: var(--text-primary);
+        }
+
+        .rest-subtitle {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+            margin-top: var(--space-1);
+        }
+
+        .settings-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-full);
+            background: var(--bg-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-sm);
+            font-size: 20px;
+        }
+
+        /* 今日行程卡片 */
+        .schedule-card {
+            background: var(--bg-primary);
+            border-radius: var(--radius-xl);
+            padding: var(--space-5);
+            box-shadow: var(--shadow-lg);
+            margin-bottom: var(--space-5);
+        }
+
+        .schedule-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-4);
+        }
+
+        .schedule-title {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            font-size: var(--text-lg);
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+        }
+
+        .schedule-progress {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+        }
+
+        .schedule-list {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);
+        }
+
+        .schedule-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            padding: var(--space-3);
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            transition: all var(--transition-fast);
+        }
+
+        .schedule-item:hover {
+            background: var(--module-rest-light);
+        }
+
+        .schedule-checkbox {
+            width: 24px;
+            height: 24px;
+            border-radius: var(--radius-sm);
+            border: 2px solid var(--module-rest);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: var(--text-inverse);
+            cursor: pointer;
+        }
+
+        .schedule-checkbox.checked {
+            background: var(--module-rest);
+        }
+
+        .schedule-checkbox.unchecked {
+            background: transparent;
+        }
+
+        .schedule-content {
+            flex: 1;
+        }
+
+        .schedule-time {
+            font-size: var(--text-xs);
+            color: var(--text-tertiary);
+        }
+
+        .schedule-task {
+            font-size: var(--text-base);
+            color: var(--text-primary);
+            font-weight: var(--font-medium);
+        }
+
+        .schedule-task.completed {
+            text-decoration: line-through;
+            color: var(--text-tertiary);
+        }
+
+        .schedule-icon {
+            font-size: 20px;
+        }
+
+        /* AI建议标签 */
+        .ai-suggestion {
+            display: flex;
+            align-items: center;
+            gap: var(--space-1);
+            padding: var(--space-1) var(--space-2);
+            background: rgba(155, 138, 251, 0.1);
+            border-radius: var(--radius-full);
+            font-size: var(--text-xs);
+            color: var(--module-rest-dark);
+            margin-top: var(--space-1);
+        }
+
+        /* 功能网格 */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--space-4);
+            margin-bottom: var(--space-5);
+        }
+
+        .feature-card {
+            background: var(--bg-primary);
+            border-radius: var(--radius-xl);
+            padding: var(--space-5);
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            border: 2px solid transparent;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .feature-card:active {
+            transform: scale(0.98);
+        }
+
+        .feature-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: var(--space-3);
+        }
+
+        .feature-memo .feature-icon {
+            background: #E3F2FD;
+        }
+
+        .feature-focus .feature-icon {
+            background: #FFF3E0;
+        }
+
+        .feature-breathe .feature-icon {
+            background: #E8F5E9;
+        }
+
+        .feature-meditation .feature-icon {
+            background: #F3E5F5;
+        }
+
+        .feature-title {
+            font-size: var(--text-base);
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+            margin-bottom: var(--space-1);
+        }
+
+        .feature-desc {
+            font-size: var(--text-xs);
+            color: var(--text-secondary);
+        }
+
+        .feature-badge {
+            margin-top: var(--space-2);
+            padding: var(--space-1) var(--space-2);
+            background: var(--module-rest-light);
+            border-radius: var(--radius-full);
+            font-size: var(--text-xs);
+            color: var(--module-rest-dark);
+            font-weight: var(--font-medium);
+        }
+
+        /* 专注统计 */
+        .stats-section {
+            margin-bottom: var(--space-5);
+        }
+
+        .stats-card {
+            background: linear-gradient(135deg, var(--module-rest-gradient));
+            border-radius: var(--radius-xl);
+            padding: var(--space-5);
+            color: var(--text-inverse);
+        }
+
+        .stats-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-4);
+        }
+
+        .stats-title {
+            font-size: var(--text-lg);
+            font-weight: var(--font-semibold);
+        }
+
+        .stats-period {
+            font-size: var(--text-sm);
+            opacity: 0.8;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-4);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: var(--text-2xl);
+            font-weight: var(--font-bold);
+            margin-bottom: var(--space-1);
+        }
+
+        .stat-label {
+            font-size: var(--text-xs);
+            opacity: 0.8;
+        }
+
+        /* 正念训练入口 */
+        .mindfulness-section {
+            margin-bottom: var(--space-5);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-3);
+        }
+
+        .section-title {
+            font-size: var(--text-lg);
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+        }
+
+        .view-all {
+            font-size: var(--text-sm);
+            color: var(--module-rest);
+            text-decoration: none;
+        }
+
+        .mindfulness-list {
+            display: flex;
+            gap: var(--space-3);
+            overflow-x: auto;
+            padding-bottom: var(--space-2);
+            scroll-snap-type: x mandatory;
+        }
+
+        .mindfulness-item {
+            flex: 0 0 140px;
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-4);
+            box-shadow: var(--shadow-md);
+            text-align: center;
+            scroll-snap-align: start;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .mindfulness-item:hover {
+            transform: translateY(-2px);
+        }
+
+        .mindfulness-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin: 0 auto var(--space-3);
+        }
+
+        .mindfulness-title {
+            font-size: var(--text-sm);
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+            margin-bottom: var(--space-1);
+        }
+
+        .mindfulness-duration {
+            font-size: var(--text-xs);
+            color: var(--text-secondary);
+        }
+
+        /* 白噪音播放器 */
+        .sound-player {
+            background: var(--bg-primary);
+            border-radius: var(--radius-xl);
+            padding: var(--space-4);
+            box-shadow: var(--shadow-md);
+            margin-bottom: var(--space-5);
+        }
+
+        .sound-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            margin-bottom: var(--space-4);
+        }
+
+        .sound-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-full);
+            background: var(--module-rest-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .sound-info {
+            flex: 1;
+        }
+
+        .sound-title {
+            font-size: var(--text-base);
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+        }
+
+        .sound-subtitle {
+            font-size: var(--text-xs);
+            color: var(--text-secondary);
+        }
+
+        .sound-controls {
+            display: flex;
+            align-items: center;
+            gap: var(--space-4);
+        }
+
+        .play-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: var(--radius-full);
+            background: var(--module-rest-gradient);
+            border: none;
+            color: var(--text-inverse);
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--shadow-glow-rest);
+        }
+
+        .sound-options {
+            display: flex;
+            gap: var(--space-2);
+            overflow-x: auto;
+            padding-bottom: var(--space-2);
+        }
+
+        .sound-chip {
+            flex-shrink: 0;
+            padding: var(--space-2) var(--space-3);
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-full);
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .sound-chip.active {
+            background: var(--module-rest-light);
+            border-color: var(--module-rest);
+            color: var(--module-rest-dark);
+        }
+
+        /* 添加按钮 */
+        .fab {
+            position: fixed;
+            bottom: calc(var(--tab-bar-height) + var(--safe-area-bottom) + var(--space-4));
+            right: var(--space-4);
+            width: 56px;
+            height: 56px;
+            border-radius: var(--radius-full);
+            background: var(--module-rest-gradient);
+            border: none;
+            color: var(--text-inverse);
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--shadow-glow-rest);
+            transition: transform var(--transition-fast);
+            z-index: 50;
+        }
+
+        .fab:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 头部 -->
+        <div class="rest-header">
+            <div class="rest-greeting">
+                <div>
+                    <div class="rest-title">💜 小憩空间</div>
+                    <div class="rest-subtitle">照顾好自己，从休息开始</div>
+                </div>
+                <div class="settings-btn">⚙️</div>
+            </div>
+        </div>
+
+        <!-- 页面内容 -->
+        <div class="page-content">
+            <!-- 今日行程 -->
+            <div class="schedule-card">
+                <div class="schedule-header">
+                    <div class="schedule-title">
+                        <span>📅</span>
+                        <span>今日行程</span>
+                    </div>
+                    <span class="schedule-progress">2/4 完成</span>
+                </div>
+                <div class="schedule-list">
+                    <div class="schedule-item">
+                        <div class="schedule-checkbox checked">✓</div>
+                        <div class="schedule-content">
+                            <div class="schedule-time">09:00</div>
+                            <div class="schedule-task completed">晨间冥想</div>
+                        </div>
+                        <div class="schedule-icon">🧘</div>
+                    </div>
+                    <div class="schedule-item">
+                        <div class="schedule-checkbox unchecked"></div>
+                        <div class="schedule-content">
+                            <div class="schedule-time">14:00</div>
+                            <div class="schedule-task">专注工作</div>
+                            <div class="ai-suggestion">
+                                <span>🤖</span>
+                                <span>建议会前做3分钟正念</span>
+                            </div>
+                        </div>
+                        <div class="schedule-icon">💼</div>
+                    </div>
+                    <div class="schedule-item">
+                        <div class="schedule-checkbox checked">✓</div>
+                        <div class="schedule-content">
+                            <div class="schedule-time">15:30</div>
+                            <div class="schedule-task completed">下午茶歇</div>
+                        </div>
+                        <div class="schedule-icon">☕</div>
+                    </div>
+                    <div class="schedule-item">
+                        <div class="schedule-checkbox unchecked"></div>
+                        <div class="schedule-content">
+                            <div class="schedule-time">20:00</div>
+                            <div class="schedule-task">睡前放松</div>
+                        </div>
+                        <div class="schedule-icon">🌙</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 专注统计 -->
+            <div class="stats-section">
+                <div class="stats-card">
+                    <div class="stats-header">
+                        <span class="stats-title">⏱️ 专注统计</span>
+                        <span class="stats-period">本周</span>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value">12h</div>
+                            <div class="stat-label">总专注时长</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">28</div>
+                            <div class="stat-label">完成任务</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">85%</div>
+                            <div class="stat-label">完成率</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 功能入口 -->
+            <div class="features-grid">
+                <div class="feature-card feature-memo">
+                    <div class="feature-icon">📝</div>
+                    <div class="feature-title">备忘录</div>
+                    <div class="feature-desc">记录要做的事</div>
+                    <span class="feature-badge">3件待办</span>
+                </div>
+                <div class="feature-card feature-focus">
+                    <div class="feature-icon">⏱️</div>
+                    <div class="feature-title">专注番茄钟</div>
+                    <div class="feature-desc">提升工作效率</div>
+                    <span class="feature-badge">25分钟</span>
+                </div>
+                <div class="feature-card feature-breathe">
+                    <div class="feature-icon">🫁</div>
+                    <div class="feature-title">正念训练</div>
+                    <div class="feature-desc">呼吸引导练习</div>
+                    <span class="feature-badge">4-7-8呼吸</span>
+                </div>
+                <div class="feature-card feature-meditation">
+                    <div class="feature-icon">🌙</div>
+                    <div class="feature-title">放松冥想</div>
+                    <div class="feature-desc">白噪音助眠</div>
+                    <span class="feature-badge">雨声</span>
+                </div>
+            </div>
+
+            <!-- 正念训练推荐 -->
+            <div class="mindfulness-section">
+                <div class="section-header">
+                    <span class="section-title">🧘 正念训练</span>
+                    <a href="#" class="view-all">查看全部 →</a>
+                </div>
+                <div class="mindfulness-list hide-scrollbar">
+                    <div class="mindfulness-item">
+                        <div class="mindfulness-icon" style="background: #E8F5E9;">🌬️</div>
+                        <div class="mindfulness-title">深呼吸</div>
+                        <div class="mindfulness-duration">3分钟</div>
+                    </div>
+                    <div class="mindfulness-item">
+                        <div class="mindfulness-icon" style="background: #FFF3E0;">🧘‍♀️</div>
+                        <div class="mindfulness-title">身体扫描</div>
+                        <div class="mindfulness-duration">10分钟</div>
+                    </div>
+                    <div class="mindfulness-item">
+                        <div class="mindfulness-icon" style="background: #E3F2FD;">🌊</div>
+                        <div class="mindfulness-title">海浪冥想</div>
+                        <div class="mindfulness-duration">15分钟</div>
+                    </div>
+                    <div class="mindfulness-item">
+                        <div class="mindfulness-icon" style="background: #F3E5F5;">✨</div>
+                        <div class="mindfulness-title">睡前放松</div>
+                        <div class="mindfulness-duration">20分钟</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 白噪音播放器 -->
+            <div class="sound-player">
+                <div class="sound-header">
+                    <div class="sound-icon">🌧️</div>
+                    <div class="sound-info">
+                        <div class="sound-title">雨声</div>
+                        <div class="sound-subtitle">正在播放 · 剩余 28分钟</div>
+                    </div>
+                    <button class="play-btn">⏸</button>
+                </div>
+                <div class="sound-options">
+                    <span class="sound-chip active">🌧️ 雨声</span>
+                    <span class="sound-chip">🌲 森林</span>
+                    <span class="sound-chip">🐦 鸟鸣</span>
+                    <span class="sound-chip">🌊 海浪</span>
+                    <span class="sound-chip">☕ 咖啡厅</span>
+                    <span class="sound-chip">🌙 夜晚</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 悬浮添加按钮 -->
+        <button class="fab">+</button>
+
+        <!-- 底部导航 -->
+        <div class="tab-bar">
+            <a href="mood.html" class="tab-item">
+                <span class="tab-icon">🧡</span>
+                <span>心情</span>
+            </a>
+            <a href="treehole.html" class="tab-item">
+                <span class="tab-icon">💚</span>
+                <span>树洞</span>
+            </a>
+            <a href="rest.html" class="tab-item active-rest">
+                <span class="tab-icon">💜</span>
+                <span>小憩</span>
+            </a>
+            <a href="profile.html" class="tab-item">
+                <span class="tab-icon">👤</span>
+                <span>我的</span>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

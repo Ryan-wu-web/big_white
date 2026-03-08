@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>心情 - 大白</title>
+    <link rel="stylesheet" href="../css/design-tokens.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <style>
+        /* 心情模块特有样式 */
+        .mood-header {
+            background: linear-gradient(135deg, var(--module-mood-light) 0%, var(--bg-primary) 100%);
+            padding: calc(var(--safe-area-top) + var(--space-4)) var(--space-4) var(--space-6);
+        }
+
+        .greeting {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-2);
+        }
+
+        .greeting-text {
+            font-size: var(--text-xl);
+            font-weight: var(--font-bold);
+            color: var(--text-primary);
+        }
+
+        .greeting-sub {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+            margin-top: var(--space-1);
+        }
+
+        .notification-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-full);
+            background: var(--bg-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-sm);
+            font-size: 20px;
+        }
+
+        /* 摄像头检测区域 */
+        .detection-card {
+            background: var(--bg-primary);
+            border-radius: var(--radius-xl);
+            padding: var(--space-5);
+            box-shadow: var(--shadow-lg);
+            margin-bottom: var(--space-5);
+        }
+
+        .camera-preview {
+            width: 100%;
+            aspect-ratio: 4/3;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: var(--radius-lg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: var(--space-4);
+        }
+
+        .camera-preview::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,140,105,0.1) 0%, transparent 60%);
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(0.8); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 1; }
+        }
+
+        .camera-icon {
+            font-size: 48px;
+            margin-bottom: var(--space-3);
+            z-index: 1;
+        }
+
+        .camera-text {
+            color: var(--text-inverse);
+            font-size: var(--text-sm);
+            z-index: 1;
+        }
+
+        .detection-btn {
+            width: 100%;
+            background: var(--module-mood-gradient);
+            color: var(--text-inverse);
+            padding: var(--space-4);
+            border-radius: var(--radius-md);
+            font-size: var(--text-base);
+            font-weight: var(--font-semibold);
+            border: none;
+            cursor: pointer;
+            box-shadow: var(--shadow-glow-mood);
+            transition: transform var(--transition-fast);
+        }
+
+        .detection-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* 当前状态卡片 */
+        .status-section {
+            margin-bottom: var(--space-5);
+        }
+
+        .section-title {
+            font-size: var(--text-lg);
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+            margin-bottom: var(--space-3);
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .status-card {
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-4);
+            box-shadow: var(--shadow-md);
+            border-left: 4px solid var(--module-mood);
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            padding: var(--space-3) 0;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .status-item:last-child {
+            border-bottom: none;
+        }
+
+        .status-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .status-icon.emotion {
+            background: var(--emotion-happy-bg);
+        }
+
+        .status-icon.fatigue {
+            background: var(--emotion-tired-bg);
+        }
+
+        .status-icon.tip {
+            background: var(--module-mood-light);
+        }
+
+        .status-content {
+            flex: 1;
+        }
+
+        .status-label {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+        }
+
+        .status-value {
+            font-size: var(--text-base);
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+            margin-top: var(--space-1);
+        }
+
+        /* 疲劳度进度条 */
+        .fatigue-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-full);
+            margin-top: var(--space-2);
+            overflow: hidden;
+        }
+
+        .fatigue-progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--emotion-happy) 0%, var(--emotion-calm) 50%, var(--module-mood) 100%);
+            border-radius: var(--radius-full);
+            width: 35%;
+            transition: width var(--transition-slow);
+        }
+
+        /* 历史记录 */
+        .history-section {
+            margin-bottom: var(--space-5);
+        }
+
+        .history-card {
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            padding: var(--space-4);
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-time {
+            font-size: var(--text-sm);
+            color: var(--text-tertiary);
+            min-width: 70px;
+        }
+
+        .history-emotion {
+            font-size: 24px;
+        }
+
+        .history-status {
+            flex: 1;
+            font-size: var(--text-base);
+            color: var(--text-primary);
+        }
+
+        .history-badge {
+            padding: var(--space-1) var(--space-2);
+            border-radius: var(--radius-full);
+            font-size: var(--text-xs);
+            font-weight: var(--font-medium);
+        }
+
+        .badge-good {
+            background: var(--emotion-happy-bg);
+            color: var(--emotion-happy);
+        }
+
+        .badge-normal {
+            background: var(--emotion-calm-bg);
+            color: #E65100;
+        }
+
+        .badge-tired {
+            background: var(--emotion-tired-bg);
+            color: var(--emotion-tired);
+        }
+
+        /* 反馈建议卡片 */
+        .feedback-card {
+            background: linear-gradient(135deg, #FFF8E1 0%, #FFF3E0 100%);
+            border-radius: var(--radius-lg);
+            padding: var(--space-4);
+            margin-bottom: var(--space-4);
+            border: 1px solid rgba(255, 140, 105, 0.2);
+        }
+
+        .feedback-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            margin-bottom: var(--space-3);
+        }
+
+        .feedback-icon {
+            font-size: 24px;
+        }
+
+        .feedback-title {
+            font-size: var(--text-base);
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+        }
+
+        .feedback-content {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: var(--space-3);
+        }
+
+        .feedback-actions {
+            display: flex;
+            gap: var(--space-2);
+        }
+
+        .feedback-btn {
+            flex: 1;
+            padding: var(--space-2) var(--space-3);
+            border-radius: var(--radius-md);
+            font-size: var(--text-sm);
+            font-weight: var(--font-medium);
+            border: none;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .feedback-btn-primary {
+            background: var(--module-mood);
+            color: var(--text-inverse);
+        }
+
+        .feedback-btn-secondary {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 头部 -->
+        <div class="mood-header">
+            <div class="greeting">
+                <div>
+                    <div class="greeting-text">上午好，小明</div>
+                    <div class="greeting-sub">今天感觉怎么样？</div>
+                </div>
+                <div class="notification-btn">🔔</div>
+            </div>
+        </div>
+
+        <!-- 页面内容 -->
+        <div class="page-content">
+            <!-- 检测区域 -->
+            <div class="detection-card">
+                <div class="camera-preview">
+                    <div class="camera-icon">📹</div>
+                    <div class="camera-text">点击开始情绪检测</div>
+                </div>
+                <button class="detection-btn">开始情绪检测</button>
+            </div>
+
+            <!-- 反馈建议 -->
+            <div class="feedback-card">
+                <div class="feedback-header">
+                    <span class="feedback-icon">💡</span>
+                    <span class="feedback-title">疲劳提醒</span>
+                </div>
+                <div class="feedback-content">
+                    检测到您的疲劳指数较高 (78/100)，建议：<br>
+                    • 出去走动5-10分钟<br>
+                    • 听一首轻松的音乐<br>
+                    • 做几次深呼吸
+                </div>
+                <div class="feedback-actions">
+                    <button class="feedback-btn feedback-btn-primary">我知道了</button>
+                    <button class="feedback-btn feedback-btn-secondary">播放音乐</button>
+                </div>
+            </div>
+
+            <!-- 当前状态 -->
+            <div class="status-section">
+                <div class="section-title">
+                    <span>📊</span>
+                    <span>当前状态</span>
+                </div>
+                <div class="status-card">
+                    <div class="status-item">
+                        <div class="status-icon emotion">😊</div>
+                        <div class="status-content">
+                            <div class="status-label">情绪状态</div>
+                            <div class="status-value">开心</div>
+                        </div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-icon fatigue">😴</div>
+                        <div class="status-content">
+                            <div class="status-label">疲劳程度</div>
+                            <div class="status-value">35/100</div>
+                            <div class="fatigue-bar">
+                                <div class="fatigue-progress"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-icon tip">💡</div>
+                        <div class="status-content">
+                            <div class="status-label">建议</div>
+                            <div class="status-value">状态不错，继续保持！</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 历史记录 -->
+            <div class="history-section">
+                <div class="section-title">
+                    <span>📈</span>
+                    <span>历史记录</span>
+                </div>
+                <div class="history-card">
+                    <div class="history-item">
+                        <div class="history-time">今天 10:00</div>
+                        <div class="history-emotion">😊</div>
+                        <div class="history-status">开心</div>
+                        <span class="history-badge badge-good">良好</span>
+                    </div>
+                    <div class="history-item">
+                        <div class="history-time">今天 08:30</div>
+                        <div class="history-emotion">😐</div>
+                        <div class="history-status">平静</div>
+                        <span class="history-badge badge-normal">正常</span>
+                    </div>
+                    <div class="history-item">
+                        <div class="history-time">昨天 20:00</div>
+                        <div class="history-emotion">😔</div>
+                        <div class="history-status">疲惫</div>
+                        <span class="history-badge badge-tired">疲劳</span>
+                    </div>
+                    <div class="history-item">
+                        <div class="history-time">昨天 14:00</div>
+                        <div class="history-emotion">😰</div>
+                        <div class="history-status">焦虑</div>
+                        <span class="history-badge badge-tired">需关注</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部导航 -->
+        <div class="tab-bar">
+            <a href="mood.html" class="tab-item active-mood">
+                <span class="tab-icon">🧡</span>
+                <span>心情</span>
+            </a>
+            <a href="treehole.html" class="tab-item">
+                <span class="tab-icon">💚</span>
+                <span>树洞</span>
+            </a>
+            <a href="rest.html" class="tab-item">
+                <span class="tab-icon">💜</span>
+                <span>小憩</span>
+            </a>
+            <a href="profile.html" class="tab-item">
+                <span class="tab-icon">👤</span>
+                <span>我的</span>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

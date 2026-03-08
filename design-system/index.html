@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大白 App - UI设计稿原型</title>
+    <link rel="stylesheet" href="css/design-tokens.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: var(--space-6);
+        }
+
+        .prototype-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .prototype-header {
+            text-align: center;
+            margin-bottom: var(--space-10);
+            padding: var(--space-8);
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius-xl);
+            backdrop-filter: blur(10px);
+        }
+
+        .prototype-title {
+            font-size: var(--text-3xl);
+            font-weight: var(--font-bold);
+            color: var(--text-inverse);
+            margin-bottom: var(--space-3);
+        }
+
+        .prototype-subtitle {
+            font-size: var(--text-lg);
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: var(--space-6);
+        }
+
+        .prototype-info {
+            display: flex;
+            justify-content: center;
+            gap: var(--space-6);
+            flex-wrap: wrap;
+        }
+
+        .info-badge {
+            padding: var(--space-2) var(--space-4);
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-full);
+            font-size: var(--text-sm);
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .screens-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: var(--space-8);
+            margin-bottom: var(--space-10);
+        }
+
+        .screen-card {
+            background: var(--bg-primary);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            box-shadow: var(--shadow-xl);
+            transition: transform var(--transition-base);
+        }
+
+        .screen-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .screen-header {
+            padding: var(--space-4) var(--space-5);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .screen-header.mood {
+            background: linear-gradient(135deg, var(--module-mood-light) 0%, var(--bg-primary) 100%);
+        }
+
+        .screen-header.tree {
+            background: linear-gradient(135deg, var(--module-tree-light) 0%, var(--bg-primary) 100%);
+        }
+
+        .screen-header.rest {
+            background: linear-gradient(135deg, var(--module-rest-light) 0%, var(--bg-primary) 100%);
+        }
+
+        .screen-title {
+            font-size: var(--text-lg);
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+
+        .screen-icon {
+            font-size: 24px;
+        }
+
+        .screen-link {
+            padding: var(--space-2) var(--space-3);
+            background: var(--bg-primary);
+            border-radius: var(--radius-md);
+            font-size: var(--text-sm);
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: var(--font-medium);
+            transition: all var(--transition-fast);
+        }
+
+        .screen-link:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .screen-preview {
+            position: relative;
+            width: 100%;
+            height: 600px;
+            background: var(--bg-secondary);
+            overflow: hidden;
+        }
+
+        .screen-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            transform-origin: top center;
+        }
+
+        .screen-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to bottom, transparent 70%, rgba(0,0,0,0.1) 100%);
+            pointer-events: none;
+        }
+
+        /* 设计系统展示 */
+        .design-system-section {
+            background: var(--bg-primary);
+            border-radius: var(--radius-xl);
+            padding: var(--space-8);
+            margin-bottom: var(--space-8);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .section-title {
+            font-size: var(--text-2xl);
+            font-weight: var(--font-bold);
+            color: var(--text-primary);
+            margin-bottom: var(--space-6);
+            text-align: center;
+        }
+
+        .color-palette {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-4);
+            margin-bottom: var(--space-8);
+        }
+
+        .color-group {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-4);
+        }
+
+        .color-group-title {
+            font-size: var(--text-sm);
+            font-weight: var(--font-semibold);
+            color: var(--text-secondary);
+            margin-bottom: var(--space-3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .color-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            margin-bottom: var(--space-2);
+        }
+
+        .color-swatch {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .color-info {
+            flex: 1;
+        }
+
+        .color-name {
+            font-size: var(--text-sm);
+            font-weight: var(--font-medium);
+            color: var(--text-primary);
+        }
+
+        .color-value {
+            font-size: var(--text-xs);
+            color: var(--text-tertiary);
+            font-family: monospace;
+        }
+
+        /* 组件展示 */
+        .components-showcase {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: var(--space-6);
+        }
+
+        .component-group {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-5);
+        }
+
+        .component-title {
+            font-size: var(--text-base);
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+            margin-bottom: var(--space-4);
+        }
+
+        .component-demo {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-3);
+        }
+
+        /* 按钮演示 */
+        .demo-btn {
+            padding: var(--space-3) var(--space-5);
+            border-radius: var(--radius-md);
+            font-size: var(--text-base);
+            font-weight: var(--font-medium);
+            border: none;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .demo-btn-primary {
+            background: var(--primary-gradient);
+            color: var(--text-inverse);
+        }
+
+        .demo-btn-mood {
+            background: var(--module-mood-gradient);
+            color: var(--text-inverse);
+        }
+
+        .demo-btn-tree {
+            background: var(--module-tree-gradient);
+            color: var(--text-inverse);
+        }
+
+        .demo-btn-rest {
+            background: var(--module-rest-gradient);
+            color: var(--text-inverse);
+        }
+
+        .demo-btn-secondary {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        /* 卡片演示 */
+        .demo-card {
+            background: var(--bg-primary);
+            border-radius: var(--radius-lg);
+            padding: var(--space-4);
+            box-shadow: var(--shadow-md);
+        }
+
+        .demo-card-title {
+            font-size: var(--text-base);
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+            margin-bottom: var(--space-2);
+        }
+
+        .demo-card-text {
+            font-size: var(--text-sm);
+            color: var(--text-secondary);
+        }
+
+        /* 底部 */
+        .prototype-footer {
+            text-align: center;
+            padding: var(--space-8);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: var(--text-sm);
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .screens-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .screen-preview {
+                height: 500px;
+            }
+
+            body {
+                padding: var(--space-4);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="prototype-container">
+        <!-- 头部 -->
+        <div class="prototype-header">
+            <h1 class="prototype-title">🤍 大白 App - UI设计稿原型</h1>
+            <p class="prototype-subtitle">AI心理健康管理应用 · 交互原型展示</p>
+            <div class="prototype-info">
+                <span class="info-badge">📱 移动端优先</span>
+                <span class="info-badge">🎨 三大核心模块</span>
+                <span class="info-badge">🌈 温暖治愈系设计</span>
+                <span class="info-badge">♿ 无障碍友好</span>
+            </div>
+        </div>
+
+        <!-- 页面预览 -->
+        <div class="screens-grid">
+            <!-- 心情模块 -->
+            <div class="screen-card">
+                <div class="screen-header mood">
+                    <div class="screen-title">
+                        <span class="screen-icon">🧡</span>
+                        <span>心情模块</span>
+                    </div>
+                    <a href="pages/mood.html" class="screen-link" target="_blank">全屏预览 →</a>
+                </div>
+                <div class="screen-preview">
+                    <iframe class="screen-iframe" src="pages/mood.html"></iframe>
+                    <div class="screen-overlay"></div>
+                </div>
+            </div>
+
+            <!-- 树洞模块 -->
+            <div class="screen-card">
+                <div class="screen-header tree">
+                    <div class="screen-title">
+                        <span class="screen-icon">💚</span>
+                        <span>树洞模块</span>
+                    </div>
+                    <a href="pages/treehole.html" class="screen-link" target="_blank">全屏预览 →</a>
+                </div>
+                <div class="screen-preview">
+                    <iframe class="screen-iframe" src="pages/treehole.html"></iframe>
+                    <div class="screen-overlay"></div>
+                </div>
+            </div>
+
+            <!-- 小憩模块 -->
+            <div class="screen-card">
+                <div class="screen-header rest">
+                    <div class="screen-title">
+                        <span class="screen-icon">💜</span>
+                        <span>小憩模块</span>
+                    </div>
+                    <a href="pages/rest.html" class="screen-link" target="_blank">全屏预览 →</a>
+                </div>
+                <div class="screen-preview">
+                    <iframe class="screen-iframe" src="pages/rest.html"></iframe>
+                    <div class="screen-overlay"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 设计系统 -->
+        <div class="design-system-section">
+            <h2 class="section-title">🎨 设计系统</h2>
+
+            <!-- 色彩系统 -->
+            <div class="color-palette">
+                <div class="color-group">
+                    <div class="color-group-title">主色调</div>
+                    <div class="color-item">
+                        <div class="color-swatch" style="background: #5B8DEF;"></div>
+                        <div class="color-info">
+                            <div class="color-name">Primary</div>
+                            <div class="color-value">#5B8DEF</div>
+                        </div>
+                    </div>
+                    <div class="color-item">
+                        <div class="color-swatch" style="background: #3D6BC9;"></div>
+                        <div class="color-info">
+                            <div class="color-name">Primary Dark</div>
+                            <div class="color-value">#3D6BC9</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="color-group">
+                    <div class="color-group-title">心情模块</div>
+                    <div class="color-item">
+                        <div class="color-swatch" style="background: #FF8C69;"></div>
+                        <div class="color-info">
+                            <div class="color-name">Mood</div>
+                            <div class="color-value">#FF8C69</div>
+                        </div>
+                    </div>
+                    <div class="color-item">
+                        <div class="color-swatch" style="background: #E86A45;"></div>
+                        <div class="color-info">
+                            <div class="color-name">Mood Dark</div>
+                            <div class="color-value">#E86A45</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="color-group">
+                    <div class="color-group-title">树洞模块</div>
+                    <div class="color-item">
+                        <div class="color-swatch" style="background: #7ED7C1;"></div>
+                        <div class="color-info">
+                            <div class="color-name">Tree</div>
+                            <div class="color-value">#7ED7C1</div>
+                        </div>
+                    </div>
+                    <div class="color-item">
+                        <div class="color-swatch" style="background: #5BC4A8;"></div>
+                        <div class="color-info">
+                            <div class="color-name">Tree Dark</div>
+                            <div class="color-value">#5BC4A8</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="color-group">
+                    <div class="color-group-title">小憩模块</div>
+                    <div class="color-item">
+                        <div class="color-swatch" style="background: #9B8AFB;"></div>
+                        <div class="color-info">
+                            <div class="color-name">Rest</div>
+                            <div class="color-value">#9B8AFB</div>
+                        </div>
+                    </div>
+                    <div class="color-item">
+                        <div class="color-swatch" style="background: #7B68F7;"></div>
+                        <div class="color-info">
+                            <div class="color-name">Rest Dark</div>
+                            <div class="color-value">#7B68F7</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 组件展示 -->
+            <div class="components-showcase">
+                <div class="component-group">
+                    <div class="component-title">按钮组件</div>
+                    <div class="component-demo">
+                        <button class="demo-btn demo-btn-primary">主按钮</button>
+                        <button class="demo-btn demo-btn-mood">心情按钮</button>
+                        <button class="demo-btn demo-btn-tree">树洞按钮</button>
+                        <button class="demo-btn demo-btn-rest">小憩按钮</button>
+                        <button class="demo-btn demo-btn-secondary">次要按钮</button>
+                    </div>
+                </div>
+
+                <div class="component-group">
+                    <div class="component-title">卡片组件</div>
+                    <div class="component-demo">
+                        <div class="demo-card">
+                            <div class="demo-card-title">标准卡片</div>
+                            <div class="demo-card-text">这是卡片内容描述文字</div>
+                        </div>
+                        <div class="demo-card" style="border-left: 4px solid #FF8C69;">
+                            <div class="demo-card-title">带边框卡片</div>
+                            <div class="demo-card-text">左侧带有强调色边框</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="component-group">
+                    <div class="component-title">情绪标签</div>
+                    <div class="component-demo">
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <span style="padding: 4px 12px; background: #E8F5E9; color: #2E7D32; border-radius: 9999px; font-size: 12px; font-weight: 500;">😊 开心</span>
+                            <span style="padding: 4px 12px; background: #FFF8E1; color: #E65100; border-radius: 9999px; font-size: 12px; font-weight: 500;">😐 平静</span>
+                            <span style="padding: 4px 12px; background: #E3F2FD; color: #1565C0; border-radius: 9999px; font-size: 12px; font-weight: 500;">😔 难过</span>
+                            <span style="padding: 4px 12px; background: #FCE4EC; color: #C2185B; border-radius: 9999px; font-size: 12px; font-weight: 500;">😰 焦虑</span>
+                            <span style="padding: 4px 12px; background: #EDE7F6; color: #7B1FA2; border-radius: 9999px; font-size: 12px; font-weight: 500;">😴 疲惫</span>
+                            <span style="padding: 4px 12px; background: #FFEBEE; color: #C62828; border-radius: 9999px; font-size: 12px; font-weight: 500;">😡 生气</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="component-group">
+                    <div class="component-title">字体层级</div>
+                    <div class="component-demo">
+                        <div style="font-size: 28px; font-weight: 700; color: var(--text-primary);">标题 28px Bold</div>
+                        <div style="font-size: 24px; font-weight: 700; color: var(--text-primary);">标题 24px Bold</div>
+                        <div style="font-size: 20px; font-weight: 600; color: var(--text-primary);">标题 20px Semibold</div>
+                        <div style="font-size: 18px; font-weight: 600; color: var(--text-primary);">标题 18px Semibold</div>
+                        <div style="font-size: 16px; font-weight: 400; color: var(--text-primary);">正文 16px Regular</div>
+                        <div style="font-size: 14px; font-weight: 400; color: var(--text-secondary);">次要 14px Regular</div>
+                        <div style="font-size: 12px; font-weight: 400; color: var(--text-tertiary);">辅助 12px Regular</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部 -->
+        <div class="prototype-footer">
+            <p>大白 App UI Design System · 基于思维导图需求设计</p>
+            <p style="margin-top: 8px;">设计稿生成时间：2026年3月8日</p>
+        </div>
+    </div>
+</body>
+</html>
