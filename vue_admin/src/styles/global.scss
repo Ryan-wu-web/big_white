@@ -1,0 +1,333 @@
+// ============================================
+// 大白管理后台 - 全局样式
+// ============================================
+
+@import './variables.scss';
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: $font-family;
+  font-size: $text-base;
+  color: $text-primary;
+  background: $bg-secondary;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+#app {
+  min-height: 100vh;
+}
+
+a {
+  color: $primary;
+  text-decoration: none;
+  
+  &:hover {
+    color: $primary-dark;
+  }
+}
+
+// 滚动条样式
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: $bg-tertiary;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: $border;
+  border-radius: 3px;
+  
+  &:hover {
+    background: $text-tertiary;
+  }
+}
+
+// 通用卡片样式
+.card {
+  background: $bg-primary;
+  border-radius: $radius-lg;
+  padding: $space-5;
+  box-shadow: $shadow-primary;
+  transition: all $transition-base;
+  
+  &:hover {
+    box-shadow: $shadow-primary-lg;
+  }
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $space-4;
+  
+  .card-title {
+    font-size: $text-lg;
+    font-weight: $font-semibold;
+    color: $text-primary;
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+  }
+  
+  .card-actions {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+  }
+}
+
+// 页面标题
+.page-header {
+  margin-bottom: $space-6;
+  
+  .page-title {
+    font-size: $text-2xl;
+    font-weight: $font-bold;
+    color: $text-primary;
+    margin-bottom: $space-1;
+  }
+  
+  .page-subtitle {
+    font-size: $text-sm;
+    color: $text-secondary;
+  }
+}
+
+// 状态标签
+.status-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  padding: $space-1 $space-2;
+  font-size: $text-xs;
+  font-weight: $font-medium;
+  border-radius: $radius-full;
+  
+  &.status-success {
+    background: $success-bg;
+    color: darken($success, 20%);
+  }
+  
+  &.status-warning {
+    background: $warning-bg;
+    color: darken($warning, 20%);
+  }
+  
+  &.status-danger {
+    background: $danger-bg;
+    color: darken($danger, 20%);
+  }
+  
+  &.status-info {
+    background: $info-bg;
+    color: darken($info, 20%);
+  }
+}
+
+// 风险等级标签
+.risk-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  padding: $space-1 $space-3;
+  font-size: $text-xs;
+  font-weight: $font-medium;
+  border-radius: $radius-full;
+  
+  &.risk-low {
+    background: $success-bg;
+    color: darken($success, 15%);
+    
+    &::before {
+      content: '🟢';
+    }
+  }
+  
+  &.risk-medium {
+    background: $warning-bg;
+    color: darken($warning, 25%);
+    
+    &::before {
+      content: '🟡';
+    }
+  }
+  
+  &.risk-high {
+    background: $danger-bg;
+    color: darken($danger, 15%);
+    
+    &::before {
+      content: '🔴';
+    }
+  }
+}
+
+// 趋势指示器
+.trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: $text-xs;
+  font-weight: $font-medium;
+  
+  &.trend-up {
+    color: $success;
+    
+    &::before {
+      content: '↑';
+    }
+  }
+  
+  &.trend-down {
+    color: $danger;
+    
+    &::before {
+      content: '↓';
+    }
+  }
+  
+  &.trend-stable {
+    color: $text-tertiary;
+    
+    &::before {
+      content: '→';
+    }
+  }
+}
+
+// 情绪标签
+.emotion-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  padding: $space-1 $space-2;
+  font-size: $text-sm;
+  border-radius: $radius-sm;
+  
+  @each $emotion, $color in (
+    'happy': $emotion-happy,
+    'calm': $emotion-calm,
+    'sad': $emotion-sad,
+    'anxious': $emotion-anxious,
+    'tired': $emotion-tired,
+    'angry': $emotion-angry
+  ) {
+    &.emotion-#{$emotion} {
+      background: #{'var(--emotion-' + $emotion + '-bg)'};
+      color: darken($color, 15%);
+    }
+  }
+}
+
+// 动画
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+.fade-in {
+  animation: fadeIn 0.3s ease;
+}
+
+.slide-in {
+  animation: slideIn 0.3s ease;
+}
+
+// Element Plus 覆盖样式
+.el-button--primary {
+  background: $primary-gradient !important;
+  border: none !important;
+  
+  &:hover {
+    opacity: 0.9;
+  }
+}
+
+.el-card {
+  border-radius: $radius-lg !important;
+  border: none !important;
+  box-shadow: $shadow-primary !important;
+}
+
+.el-table {
+  border-radius: $radius-md !important;
+  overflow: hidden;
+  
+  th.el-table__cell {
+    background: $bg-secondary !important;
+    font-weight: $font-semibold !important;
+  }
+  
+  .el-table__row {
+    &:hover > td {
+      background: $primary-light !important;
+    }
+  }
+}
+
+.el-pagination {
+  margin-top: $space-4;
+  
+  .is-active {
+    background: $primary !important;
+  }
+}
+
+.el-tag {
+  border-radius: $radius-full !important;
+}
+
+.el-input__wrapper {
+  border-radius: $radius-sm !important;
+  
+  &:focus-within {
+    box-shadow: 0 0 0 1px $primary !important;
+  }
+}
+
+.el-select-dropdown__item.is-selected {
+  color: $primary !important;
+}

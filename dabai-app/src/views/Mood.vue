@@ -1,61 +1,93 @@
 <template>
-  <div class="mood-page">
-    <!-- 头部 -->
+  <div class="mood-page" :class="{ 'dark-mode': isDarkMode }">
     <header class="mood-header">
       <div class="greeting">
         <div>
           <h1 class="greeting-text">{{ greeting }}，{{ userName }}</h1>
           <p class="greeting-sub">今天感觉怎么样？</p>
         </div>
-        <button class="notification-btn" @click="showNotifications">
-          <span class="icon">🔔</span>
-        </button>
+        <div class="header-actions">
+          <button class="dark-mode-btn" @click="toggleDarkMode">
+            {{ isDarkMode ? '☀️' : '🌙' }}
+          </button>
+          <button class="notification-btn" @click="showNotifications">
+            <span class="icon">🔔</span>
+          </button>
+        </div>
       </div>
     </header>
 
-    <!-- 页面内容 -->
     <main class="page-content">
-      <!-- 检测区域 -->
+      <SmartReminder />
+
+      <MonitorControl
+        :state="monitorState"
+        :stats="monitorStats"
+        @toggle="toggleMonitoring"
+        @manualDetect="manualDetect"
+        @openSettings="openMonitorSettings"
+      />
+
       <div class="detection-card">
         <div class="camera-preview" @click="startDetection">
-          <div class="camera-icon">📹</div>
-          <p class="camera-text">{{ isDetecting ? '检测中...' : '点击开始情绪检测' }}</p>
+          <video
+            v-if="videoStream"
+            ref="videoRef"
+            autoplay
+            playsinline
+            muted
+            class="camera-video"
+          ></video>
+          <div v-else class="camera-placeholder">
+            <div class="camera-icon">📹</div>
+            <p class="camera-text">点击开始情绪检测</p>
+          </div>
           <div v-if="isDetecting" class="pulse-ring"></div>
+          <div v-if="videoStream" class="camera-status">
+            <span class="status-dot" :class="{ active: isDetecting }"></span>
+            <span class="status-text">{{ isDetecting ? '分析中...' : '实时预览' }}</span>
+          </div>
         </div>
         <button class="detection-btn" @click="startDetection" :disabled="isDetecting">
-          {{ isDetecting ? '检测中...' : '开始情绪检测' }}
+          {{ isDetecting ? '检测中...' : (videoStream ? '重新检测' : '开始情绪检测') }}
         </button>
       </div>
 
-      <!-- 反馈建议 -->
-      <div v-if="showFeedback" class="feedback-card">
-        <div class="feedback-header">
-          <span class="feedback-icon">💡</span>
-          <span class="feedback-title">{{ feedbackTitle }}</span>
+      <transition name="slide-fade">
+        <div v-if="showFeedback && lastResult" class="feedback-card">
+          <div class="feedback-header">
+            <span class="feedback-icon">💡</span>
+            <span class="feedback-title">{{ lastResult.emotion }}状态</span>
+          </div>
+          <div class="feedback-content">
+            检测到您当前状态：<strong>{{ lastResult.emotion }}</strong>，疲劳指数 {{ lastResult.fatigue_level }}/100<br>
+            建议：{{ lastResult.suggestion }}
+          </div>
+          <div class="feedback-actions">
+            <button class="feedback-btn feedback-btn-primary" @click="dismissFeedback">我知道了</button>
+            <button class="feedback-btn feedback-btn-secondary" @click="openDiary">记录心情</button>
+            <button v-if="showMusicBtn" class="feedback-btn feedback-btn-secondary" @click="playMusic">播放音乐</button>
+          </div>
         </div>
-        <div class="feedback-content" v-html="feedbackContent"></div>
-        <div class="feedback-actions">
-          <button class="feedback-btn feedback-btn-primary" @click="dismissFeedback">我知道了</button>
-          <button v-if="showMusicBtn" class="feedback-btn feedback-btn-secondary" @click="playMusic">播放音乐</button>
-        </div>
-      </div>
+      </transition>
 
-      <!-- 当前状态 -->
       <section class="status-section">
         <h2 class="section-title">
           <span>📊</span>
           <span>当前状态</span>
         </h2>
         <div class="status-card">
-          <div class="status-item">
-            <div class="status-icon emotion" :style="{ background: currentEmotion.bgColor }">
-              {{ currentEmotion.emoji }}
+          <transition name="emotion-change" mode="out-in">
+            <div class="status-item" :key="currentEmotion.label">
+              <div class="status-icon emotion" :style="{ background: currentEmotion.bgColor }">
+                {{ currentEmotion.emoji }}
+              </div>
+              <div class="status-content">
+                <div class="status-label">情绪状态</div>
+                <div class="status-value">{{ currentEmotion.label }}</div>
+              </div>
             </div>
-            <div class="status-content">
-              <div class="status-label">情绪状态</div>
-              <div class="status-value">{{ currentEmotion.label }}</div>
-            </div>
-          </div>
+          </transition>
           <div class="status-item">
             <div class="status-icon fatigue" :style="{ background: fatigueBgColor }">
               😴
@@ -64,50 +96,115 @@
               <div class="status-label">疲劳程度</div>
               <div class="status-value">{{ fatigueLevel }}/100</div>
               <div class="fatigue-bar">
-                <div class="fatigue-progress" :style="{ width: fatigueLevel + '%' }"></div>
+                <transition name="fatigue-change">
+                  <div class="fatigue-progress" :style="{ width: fatigueLevel + '%' }" :key="fatigueLevel"></div>
+                </transition>
               </div>
             </div>
           </div>
           <div class="status-item">
             <div class="status-icon tip">💡</div>
             <div class="status-content">
-              <div class="status-label">建议</div>
-              <div class="status-value">{{ suggestion }}</div>
+              <div class="status-label">个性化建议</div>
+              <div class="status-value suggestion-text">{{ personalizedSuggestion }}</div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 历史记录 -->
+      <section class="chart-section">
+        <EmotionChart title="情绪分析" />
+      </section>
+
       <section class="history-section">
         <h2 class="section-title">
           <span>📈</span>
           <span>历史记录</span>
         </h2>
         <div class="history-card">
-          <div
-            v-for="(record, index) in historyRecords"
-            :key="index"
-            class="history-item"
-          >
-            <div class="history-time">{{ record.time }}</div>
-            <div class="history-emotion">{{ record.emoji }}</div>
-            <div class="history-status">{{ record.status }}</div>
-            <span class="history-badge" :class="record.badgeClass">{{ record.badge }}</span>
+          <transition-group name="list" tag="div">
+            <div
+              v-for="record in historyRecords"
+              :key="record.id"
+              class="history-item"
+              @click="viewRecordDetail(record)"
+            >
+              <div class="history-time">{{ record.time }}</div>
+              <div class="history-emotion">{{ record.emotion_emoji }}</div>
+            <div class="history-status">
+              {{ record.emotion }}
+              <span v-if="record.diary" class="diary-indicator">📝</span>
+              <span v-if="record.isAutoDetected" class="auto-indicator">🤖</span>
+            </div>
+              <span class="history-badge" :class="record.badgeClass">{{ record.badge }}</span>
+            </div>
+          </transition-group>
+          <div v-if="historyRecords.length === 0" class="history-empty">
+            暂无历史记录，开始第一次检测吧！
           </div>
         </div>
       </section>
     </main>
+
+    <DiaryModal
+      :visible="showDiaryModal"
+      :recordId="currentRecordId"
+      :emotion="currentEmotion.label"
+      :emotionEmoji="currentEmotion.emoji"
+      @close="closeDiary"
+      @save="saveDiary"
+    />
+
+    <MonitorSettings
+      v-if="showMonitorSettings"
+      v-model="monitorSettings"
+      @close="closeMonitorSettings"
+      @update="updateMonitorSettings"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { startCamera, stopCamera, captureFrame, isMobileDevice, initMobileCamera } from '../utils/cameraUtils'
+import { analyzeEmotion, saveMoodRecord, getMoodHistory } from '../services/aiService'
+import { getPersonalizedSuggestions, saveMoodDiary } from '../services/moodAnalysisService'
+import { useAutoMonitor } from '../services/autoMonitorService'
+import { moodApi } from '../api'
+import { useAuthStore } from '../stores/auth'
+import type { MoodRecord, MonitorSettings as MonitorSettingsType } from '../types'
+import type { EmotionAnalysisResult } from '../services/aiService'
+import EmotionChart from '../components/EmotionChart.vue'
+import DiaryModal from '../components/DiaryModal.vue'
+import SmartReminder from '../components/SmartReminder.vue'
+import MonitorControl from '../components/MonitorControl.vue'
+import MonitorSettings from '../components/MonitorSettings.vue'
+
+const authStore = useAuthStore()
 
 const userName = ref('小明')
 const isDetecting = ref(false)
 const showFeedback = ref(true)
 const showMusicBtn = ref(true)
+const videoStream = ref<MediaStream | null>(null)
+const videoRef = ref<HTMLVideoElement | null>(null)
+const lastResult = ref<EmotionAnalysisResult | null>(null)
+const isDarkMode = ref(false)
+const showDiaryModal = ref(false)
+const currentRecordId = ref('')
+const showMonitorSettings = ref(false)
+
+const {
+  settings: monitorSettings,
+  state: monitorState,
+  stats: monitorStats,
+  initializeMonitor,
+  updateSettings: updateAutoMonitorSettings,
+  startMonitoring,
+  stopMonitoring,
+  getVideoStream,
+  setVideoElement
+} = useAutoMonitor()
 
 const greeting = computed(() => {
   const hour = new Date().getHours()
@@ -130,48 +227,315 @@ const fatigueBgColor = computed(() => {
   return 'var(--emotion-tired-bg)'
 })
 
-const suggestion = ref('状态不错，继续保持！')
+const personalizedSuggestion = ref('状态不错，继续保持！')
 
-const feedbackTitle = ref('疲劳提醒')
-const feedbackContent = ref(`检测到您的疲劳指数较高 (78/100)，建议：<br>
-• 出去走动5-10分钟<br>
-• 听一首轻松的音乐<br>
-• 做几次深呼吸`)
+const historyRecords = ref<MoodRecord[]>([])
 
-const historyRecords = ref([
-  { time: '今天 10:00', emoji: '😊', status: '开心', badge: '良好', badgeClass: 'badge-good' },
-  { time: '今天 08:30', emoji: '😐', status: '平静', badge: '正常', badgeClass: 'badge-normal' },
-  { time: '昨天 20:00', emoji: '😔', status: '疲惫', badge: '疲劳', badgeClass: 'badge-tired' },
-  { time: '昨天 14:00', emoji: '😰', status: '焦虑', badge: '需关注', badgeClass: 'badge-tired' }
-])
+onMounted(async () => {
+  historyRecords.value = getMoodHistory()
+  
+  const savedDarkMode = localStorage.getItem('dark_mode')
+  if (savedDarkMode) {
+    isDarkMode.value = savedDarkMode === 'true'
+  }
+  
+  await initializeMonitor()
+  
+  loadMoodHistoryFromBackend()
+  
+  watch(() => monitorState.value.isActive, async (isActive) => {
+    if (isActive && videoRef.value) {
+      console.log('【大白】监测已启动，连接摄像头到 UI')
+      const stream = getVideoStream()
+      if (stream) {
+        videoStream.value = stream
+        setVideoElement(videoRef.value)
+      }
+    }
+  }, { immediate: true })
+})
 
-const startDetection = () => {
+const toggleDarkMode = () => {
+  isDarkMode.value = !isDarkMode.value
+  localStorage.setItem('dark_mode', isDarkMode.value.toString())
+}
+
+const startDetection = async () => {
   if (isDetecting.value) return
-  isDetecting.value = true
-  setTimeout(() => {
+  
+  try {
+    isDetecting.value = true
+    console.log('【大白】开始检测...')
+    
+    if (!videoStream.value) {
+      console.log('【大白】正在启动摄像头...')
+      console.log('【大白】设备信息:', isMobileDevice() ? '移动端' : '桌面端')
+      
+      if (isMobileDevice()) {
+        videoStream.value = await initMobileCamera()
+      } else {
+        videoStream.value = await startCamera()
+      }
+      console.log('【大白】摄像头已启动:', videoStream.value)
+      
+      await new Promise<void>((resolve) => {
+        const checkVideo = () => {
+          console.log('【大白】检查video元素...', videoRef.value)
+          if (videoRef.value) {
+            console.log('【大白】绑定视频流到video元素')
+            videoRef.value.srcObject = videoStream.value
+            videoRef.value.onloadedmetadata = () => {
+              console.log('【大白】视频元数据已加载')
+              videoRef.value?.play()
+              resolve()
+            }
+          } else {
+            setTimeout(checkVideo, 100)
+          }
+        }
+        checkVideo()
+      })
+      
+      await new Promise(resolve => setTimeout(resolve, 1000))
+      console.log('【大白】视频就绪，开始捕获帧')
+    }
+    
+    if (videoRef.value && videoRef.value.readyState >= 2) {
+      console.log('【大白】捕获视频帧...')
+      const frame = captureFrame(videoRef.value, 0.7)
+      console.log('【大白】帧大小:', Math.round(frame.length / 1024), 'KB')
+      
+      console.log('【大白】调用AI分析...')
+      const result = await analyzeEmotion(frame)
+      console.log('【大白】AI分析完成:', result)
+      
+      lastResult.value = result
+      
+      updateEmotionState(result)
+      
+      addToHistory(result, false)
+      
+      showFeedback.value = true
+    } else {
+      console.error('【大白】视频未就绪，readyState:', videoRef.value?.readyState)
+    }
+  } catch (error) {
+    console.error('【大白】检测失败:', error)
+    alert('检测失败：' + (error as Error).message)
+  } finally {
     isDetecting.value = false
-    // 模拟检测结果
-    fatigueLevel.value = Math.floor(Math.random() * 100)
-  }, 3000)
+  }
+}
+
+const updateEmotionState = (result: EmotionAnalysisResult) => {
+  const emotionConfig: Record<string, { emoji: string; bgColor: string }> = {
+    '开心': { emoji: '😊', bgColor: 'var(--emotion-happy-bg)' },
+    '平静': { emoji: '😐', bgColor: 'var(--emotion-calm-bg)' },
+    '疲惫': { emoji: '😔', bgColor: 'var(--emotion-tired-bg)' },
+    '焦虑': { emoji: '😰', bgColor: 'var(--emotion-anxious-bg)' },
+    '愤怒': { emoji: '😠', bgColor: 'var(--emotion-angry-bg)' },
+    '悲伤': { emoji: '😢', bgColor: 'var(--emotion-sad-bg)' },
+    '惊讶': { emoji: '😲', bgColor: 'var(--emotion-surprised-bg)' }
+  }
+  
+  const config = emotionConfig[result.emotion] || emotionConfig['平静']
+  
+  currentEmotion.value = {
+    emoji: result.emotion_emoji || config.emoji,
+    label: result.emotion,
+    bgColor: config.bgColor
+  }
+  
+  fatigueLevel.value = result.fatigue_level
+  
+  const suggestions = getPersonalizedSuggestions(result.emotion)
+  personalizedSuggestion.value = suggestions.suggestions[0] || result.suggestion
+}
+
+const addToHistory = (result: EmotionAnalysisResult, isAuto: boolean = false) => {
+  const now = new Date()
+  const month = (now.getMonth() + 1).toString()
+  const day = now.getDate().toString()
+  const hours = now.getHours().toString().padStart(2, '0')
+  const minutes = now.getMinutes().toString().padStart(2, '0')
+  const time = `${month}/${day} ${hours}:${minutes}`
+  
+  const badgeMap: Record<string, string> = {
+    '开心': '良好',
+    '平静': '正常',
+    '疲惫': '疲劳',
+    '焦虑': '需关注',
+    '愤怒': '需关注',
+    '悲伤': '需关注',
+    '惊讶': '正常'
+  }
+  
+  const badgeClassMap: Record<string, string> = {
+    '良好': 'badge-good',
+    '正常': 'badge-normal',
+    '疲劳': 'badge-tired',
+    '需关注': 'badge-tired'
+  }
+  
+  const record: MoodRecord = {
+    id: Date.now().toString(),
+    timestamp: Date.now(),
+    time: time,
+    emotion: result.emotion,
+    emotion_emoji: result.emotion_emoji,
+    fatigue_level: result.fatigue_level,
+    confidence: result.confidence,
+    suggestion: result.suggestion,
+    status: result.emotion,
+    badge: badgeMap[result.emotion] || '正常',
+    badgeClass: badgeClassMap[badgeMap[result.emotion]] || 'badge-normal',
+    isAutoDetected: isAuto
+  }
+  
+  saveMoodRecord(record)
+  historyRecords.value = getMoodHistory()
+  
+  saveMoodToBackend(record)
+}
+
+const saveMoodToBackend = async (record: MoodRecord) => {
+  try {
+    if (!authStore.token) {
+      console.log('【大白】未登录，跳过同步')
+      return
+    }
+    
+    await moodApi.recordMood({
+      emotion: record.emotion,
+      emotion_emoji: record.emotion_emoji,
+      fatigue_level: record.fatigue_level,
+      confidence: record.confidence,
+      suggestion: record.suggestion,
+      diary: record.diary || ''
+    })
+    console.log('【大白】情绪记录已同步到服务器')
+  } catch (error) {
+    console.error('【大白】同步情绪记录失败:', error)
+  }
+}
+
+const loadMoodHistoryFromBackend = async () => {
+  try {
+    if (!authStore.token) {
+      console.log('【大白】未登录，使用本地数据')
+      return
+    }
+    
+    const res = await moodApi.getHistory(1, 10)
+    if (res.data && res.data.records) {
+      const backendRecords = res.data.records.map((r: any) => ({
+        id: r.id.toString(),
+        timestamp: new Date(r.createdAt).getTime(),
+        time: new Date(r.createdAt).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }),
+        emotion: r.emotion,
+        emotionEmoji: r.emotionEmoji || '😊',
+        fatigueLevel: r.fatigueLevel || 50,
+        confidence: r.confidence || 0.8,
+        suggestion: r.suggestion || '',
+        status: r.emotion,
+        badge: '正常',
+        badgeClass: 'badge-normal',
+        isAutoDetected: false
+      }))
+      historyRecords.value = backendRecords
+    }
+  } catch (error) {
+    console.error('【大白】加载历史记录失败:', error)
+    historyRecords.value = getMoodHistory()
+  }
 }
 
 const dismissFeedback = () => {
   showFeedback.value = false
 }
 
+const openDiary = () => {
+  if (lastResult.value) {
+    currentRecordId.value = historyRecords.value[0]?.id || ''
+    showDiaryModal.value = true
+  }
+}
+
+const closeDiary = () => {
+  showDiaryModal.value = false
+}
+
+const saveDiary = (data: { recordId: string; diary: string; tags: string[]; triggers: string[] }) => {
+  saveMoodDiary(data.recordId, data.diary, data.tags, data.triggers)
+  historyRecords.value = getMoodHistory()
+  showDiaryModal.value = false
+}
+
+const viewRecordDetail = (record: MoodRecord) => {
+  if (record.diary) {
+    alert(`心情日记：${record.diary}\n标签：${record.tags?.join('、') || '无'}\n原因：${record.triggers?.join('、') || '无'}\n检测方式：${record.isAutoDetected ? '自动检测' : '手动检测'}`)
+  }
+}
+
 const playMusic = () => {
-  alert('播放放松音乐...')
+  if (lastResult.value) {
+    const suggestions = getPersonalizedSuggestions(lastResult.value.emotion)
+    const musicList = suggestions.music || ['轻音乐']
+    alert(`推荐音乐：${musicList.join('、')}`)
+  }
 }
 
 const showNotifications = () => {
   alert('暂无新通知')
 }
+
+const toggleMonitoring = () => {
+  if (monitorState.value.isActive) {
+    stopMonitoring()
+  } else {
+    startMonitoring()
+  }
+}
+
+const manualDetect = async () => {
+  await startDetection()
+}
+
+const openMonitorSettings = () => {
+  showMonitorSettings.value = true
+}
+
+const closeMonitorSettings = () => {
+  showMonitorSettings.value = false
+}
+
+const updateMonitorSettings = async (newSettings: MonitorSettingsType) => {
+  console.log('【大白】更新监测设置:', newSettings)
+  await updateAutoMonitorSettings(newSettings)
+}
+
+onUnmounted(() => {
+  stopCamera(videoStream.value)
+  stopMonitoring()
+})
 </script>
 
 <style scoped>
 .mood-page {
   min-height: 100vh;
   background: var(--bg-primary);
+  transition: background 0.3s ease;
+}
+
+.mood-page.dark-mode {
+  --bg-primary: #1a1a2e;
+  --bg-secondary: #16213e;
+  --bg-tertiary: #0f3460;
+  --text-primary: #e4e4e4;
+  --text-secondary: #b8b8b8;
+  --text-tertiary: #8a8a8a;
+  --border: #2a2a4a;
+  --border-light: #1a1a3a;
 }
 
 .mood-header {
@@ -197,6 +561,12 @@ const showNotifications = () => {
   margin-top: var(--space-1);
 }
 
+.header-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.dark-mode-btn,
 .notification-btn {
   width: 40px;
   height: 40px;
@@ -208,6 +578,13 @@ const showNotifications = () => {
   justify-content: center;
   box-shadow: var(--shadow-sm);
   cursor: pointer;
+  font-size: 20px;
+  transition: all 0.2s ease;
+}
+
+.dark-mode-btn:hover,
+.notification-btn:hover {
+  transform: scale(1.05);
 }
 
 .icon {
@@ -237,6 +614,23 @@ const showNotifications = () => {
   cursor: pointer;
 }
 
+.camera-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  display: block;
+  background: #000;
+}
+
+.camera-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-inverse);
+}
+
 .camera-icon {
   font-size: 48px;
   margin-bottom: var(--space-3);
@@ -249,12 +643,52 @@ const showNotifications = () => {
   z-index: 1;
 }
 
+.camera-status {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  background: rgba(0, 0, 0, 0.6);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+  z-index: 2;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: #4CAF50;
+}
+
+.status-dot.active {
+  background: #FF5722;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.status-text {
+  color: var(--text-inverse);
+  font-size: var(--text-xs);
+}
+
 .pulse-ring {
   position: absolute;
   width: 200%;
   height: 200%;
   background: radial-gradient(circle, rgba(255, 140, 105, 0.2) 0%, transparent 60%);
   animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(0.8); opacity: 0.5; }
+  50% { transform: scale(1.2); opacity: 1; }
 }
 
 .detection-btn {
@@ -381,6 +815,7 @@ const showNotifications = () => {
   align-items: center;
   justify-content: center;
   font-size: 20px;
+  transition: all 0.3s ease;
 }
 
 .status-content {
@@ -399,6 +834,11 @@ const showNotifications = () => {
   margin-top: var(--space-1);
 }
 
+.suggestion-text {
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
 .fatigue-bar {
   width: 100%;
   height: 8px;
@@ -413,6 +853,10 @@ const showNotifications = () => {
   background: linear-gradient(90deg, var(--emotion-happy) 0%, var(--emotion-calm) 50%, var(--module-mood) 100%);
   border-radius: var(--radius-full);
   transition: width 0.5s ease;
+}
+
+.chart-section {
+  margin-bottom: var(--space-5);
 }
 
 .history-section {
@@ -432,6 +876,12 @@ const showNotifications = () => {
   gap: var(--space-3);
   padding: var(--space-4);
   border-bottom: 1px solid var(--border-light);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.history-item:hover {
+  background: var(--bg-secondary);
 }
 
 .history-item:last-child {
@@ -452,6 +902,14 @@ const showNotifications = () => {
   flex: 1;
   font-size: var(--text-base);
   color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.diary-indicator,
+.auto-indicator {
+  font-size: 14px;
 }
 
 .history-badge {
@@ -474,5 +932,64 @@ const showNotifications = () => {
 .badge-tired {
   background: var(--emotion-tired-bg);
   color: var(--emotion-tired);
+}
+
+.history-empty {
+  padding: var(--space-6);
+  text-align: center;
+  color: var(--text-tertiary);
+  font-size: var(--text-sm);
+}
+
+.slide-fade-enter-active {
+  transition: all 0.3s ease;
+}
+
+.slide-fade-leave-active {
+  transition: all 0.2s ease;
+}
+
+.slide-fade-enter-from {
+  transform: translateY(-10px);
+  opacity: 0;
+}
+
+.slide-fade-leave-to {
+  transform: translateY(10px);
+  opacity: 0;
+}
+
+.emotion-change-enter-active,
+.emotion-change-leave-active {
+  transition: all 0.3s ease;
+}
+
+.emotion-change-enter-from {
+  transform: scale(0.9);
+  opacity: 0;
+}
+
+.emotion-change-leave-to {
+  transform: scale(1.1);
+  opacity: 0;
+}
+
+.fatigue-change-enter-active {
+  transition: width 0.5s ease;
+}
+
+.list-enter-active,
+.list-leave-active {
+  transition: all 0.3s ease;
+}
+
+.list-enter-from {
+  opacity: 0;
+  transform: translateX(-30px);
+}
+
+.list-leave-to {
+  opacity: 0;
+  transform: translateX(30px);
 }
 </style>

@@ -3,6 +3,8 @@ import Mood from '@/views/Mood.vue'
 import TreeHole from '@/views/TreeHole.vue'
 import Rest from '@/views/Rest.vue'
 import Profile from '@/views/Profile.vue'
+import Login from '@/views/Login.vue'
+import EditProfile from '@/views/EditProfile.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -34,6 +36,18 @@ const router = createRouter({
       name: 'Profile',
       component: Profile,
       meta: { showTabBar: true }
+    },
+    {
+      path: '/login',
+      name: 'Login',
+      component: Login,
+      meta: { showTabBar: false }
+    },
+    {
+      path: '/edit-profile',
+      name: 'EditProfile',
+      component: EditProfile,
+      meta: { showTabBar: false }
     }
   ]
 })
